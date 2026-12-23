@@ -1,0 +1,68 @@
+{
+  "path": "5_order_board_session",
+  "note": "One session of app/server.py on testnet: a call ask filled and exercised after the pool price was moved up, and a put bid filled and left to expire.",
+  "volatility_input": 1.0,
+  "spot_at_end": 0.011663735816879996,
+  "spot_history": [
+    [
+      1798019746,
+      0.01
+    ],
+    [
+      1798019813,
+      0.010815875199999998
+    ],
+    [
+      1798019825,
+      0.011663735816879996
+    ]
+  ],
+  "wallets_at_end": {
+    "writer": {
+      "address": "rNqfFj2cLvXUebYVxutdtgFUrUnsjuwEhP",
+      "XRP": "111.599605",
+      "TST": "9000"
+    },
+    "buyer": {
+      "address": "rL2Zzpazdd9LnP3CptKwgJ2nqf5GAHTDAV",
+      "XRP": "88.399485",
+      "TST": "11000"
+    }
+  },
+  "positions": [
+    {
+      "id": 1,
+      "kind": "call",
+      "qty": 1000.0,
+      "strike": 0.011,
+      "premium": 0.4,
+      "status": "exercised",
+      "tx": {
+        "batch": "43FB7971A02C2AD0262F48A224082514E20275CE5F628A8CA447AA7288114814",
+        "buyer_exercise": "8AFF126515752969C4B7EA3C2A07D626589E81B6FCE9C29D05EAFC5651A11D78",
+        "seller_collect": "458DF880CD9199429B4BF1A5DB43ADCE3B4436D247DF1A304D75B58810E7523F"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "put",
+      "qty": 500.0,
+      "strike": 0.012,
+      "premium": 0.2,
+      "status": "expired",
+      "tx": {
+        "batch": "E4032F37C4AC7525A121411B3C2005EC83406446297E394DF4843C93510E63D8",
+        "seller_reclaim": "CF2E02960924661805B65EBEFA08925FBB127F0875938886E6ED1CF86C828FA1",
+        "buyer_reclaim": "8AA9D10D8AD1DD2E4D1A62E8A5CE62DAC73BE5C97D3D816B669F93B56FE27716"
+      }
+    }
+  ],
+  "links": {
+    "1_batch": "https://testnet.xrpl.org/transactions/43FB7971A02C2AD0262F48A224082514E20275CE5F628A8CA447AA7288114814",
+    "1_buyer_exercise": "https://testnet.xrpl.org/transactions/8AFF126515752969C4B7EA3C2A07D626589E81B6FCE9C29D05EAFC5651A11D78",
+    "1_seller_collect": "https://testnet.xrpl.org/transactions/458DF880CD9199429B4BF1A5DB43ADCE3B4436D247DF1A304D75B58810E7523F",
+    "2_batch": "https://testnet.xrpl.org/transactions/E4032F37C4AC7525A121411B3C2005EC83406446297E394DF4843C93510E63D8",
+    "2_seller_reclaim": "https://testnet.xrpl.org/transactions/CF2E02960924661805B65EBEFA08925FBB127F0875938886E6ED1CF86C828FA1",
+    "2_buyer_reclaim": "https://testnet.xrpl.org/transactions/8AA9D10D8AD1DD2E4D1A62E8A5CE62DAC73BE5C97D3D816B669F93B56FE27716"
+  }
+}
