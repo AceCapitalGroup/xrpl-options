@@ -13,8 +13,9 @@ This is pre-alpha research code. Treat every item below as open.
   underlying.
 - **No automatic exercise.** An in-the-money option that the buyer does not
   exercise simply expires.
-- **Bilateral.** Two parties must already have found each other and agreed
-  terms. There is no order book and no price discovery.
+- **Bilateral.** A contract is between two named parties. The demo order
+  board helps them meet, but it is off-ledger, runs on one machine, and
+  forgets its orders when it stops.
 - **Escrowable assets only.** XRP always works. An issued token works only if
   its issuer has set "Allow Trust Line Locking". An MPT works only if it was
   created with Can Escrow and Can Transfer. A blackholed issuer can never
@@ -42,10 +43,18 @@ This is pre-alpha research code. Treat every item below as open.
 - **An on-ledger contract record** (for example an NFT carrying the terms).
   Not built.
 
+## The order board demo
+
+- The server holds the test wallets and the buyer's exercise code, and signs
+  for both sides. That is a shortcut for a one-person demo, not a design.
+- No accounts, no sign-in, one writer and one buyer.
+- It binds to this machine only and should not be exposed to a network.
+
 ## Not examined at all
 
 - Whether premiums for options on XRPL assets would be worth selling or
-  buying. No pricing model is included.
+  buying. Black-Scholes fair value is included, but volatility is typed in by
+  hand and a small pool's price can be pushed around. See `PRICING.md`.
 - Any legal or regulatory question. Options are regulated instruments in most
   places. Nothing here should touch a live network or real funds without
   proper advice.
