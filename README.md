@@ -44,6 +44,7 @@ the seller cannot be cheated, because using the code is what reveals it.
 | Escrow with a crypto-condition and `CancelAfter` | Locking both sides until exercise or expiry |
 | Token Escrow (XLS-85) | Locking an issued token, not just XRP |
 | Batch (XLS-56, `BatchV1_1`) | Opening both escrows and paying the premium atomically |
+| AMM pool | An on-ledger spot price for the underlying |
 
 All three are enabled on XRPL mainnet and testnet as of December 2026.
 
@@ -60,6 +61,28 @@ after. Transaction hashes are in [`results/`](results/).
 | 4 | Covered call opened in one Batch, exercised | Both escrows and the premium landed in one transaction |
 
 In path 4 the seller pays no fee to open: the buyer's Batch carries it.
+
+A fifth run used the order board below: a call bought under fair value and
+exercised after the price moved, and a put left to expire.
+
+## Pricing and the order board
+
+Two parties agreeing a price in private is not a market, so there is a small
+pricing layer and a board on top of the contract.
+
+- **Spot price** comes from an XRP/token pool on the ledger.
+- **Fair value** is Black-Scholes, with the Greeks, for every order.
+- **The board** lists asks and bids with fair value beside each. Filling an
+  order opens both escrows and pays the premium in one Batch on testnet.
+
+```
+python app/server.py                # then open http://localhost:8795
+```
+
+It takes about a minute to set up its test wallets, token and pool.
+Volatility is typed in by hand, because the ledger has no way to supply it.
+That, and the rest of what the pricing does and does not cover, is in
+[`docs/PRICING.md`](docs/PRICING.md).
 
 ## Run it
 
@@ -84,8 +107,11 @@ Read [`docs/LIMITS.md`](docs/LIMITS.md) before taking anything from this.
 - **No automatic exercise.** If the buyer forgets, the option expires.
 - **Only assets that can be escrowed.** A token's issuer must have switched on
   "Allow Trust Line Locking". Many have not, and a blackholed issuer never can.
-- **No pricing, no order book, no market.** Two parties who already agree on
-  terms can open a contract. That is all.
+- **No real market.** The order board is a demo that runs on one machine and
+  holds its orders in memory. The ledger sees only fills, exercises and
+  expiries.
+- **No volatility source.** Fair value depends on a volatility number someone
+  types in.
 
 ## How it relates to other work
 
@@ -102,7 +128,7 @@ licensed; see [`LICENSE`](LICENSE).
 
 ## Status
 
-Pre-alpha. The four paths above are the whole of what has been tested. There
+Pre-alpha. The runs above are the whole of what has been tested. There
 is no test suite, no error recovery, and no handling of a party who goes
 quiet halfway through anything other than plain expiry. Issues and
 corrections are welcome.
