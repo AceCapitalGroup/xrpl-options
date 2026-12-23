@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XRPL options board (testnet demo)</title>
+<style>
+  :root { --bg:#0b0c10; --panel:#14161c; --line:#262a33; --ink:#e9e7df; --dim:#9a9a92;
+          --gold:#d8b25a; --good:#5fbf8a; --bad:#e07a6a; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.45 -apple-system, "Segoe UI", Inter, Arial, sans-serif; }
+  header { padding:18px 22px 6px; }
+  h1 { margin:0; font-size:20px; font-weight:650; }
+  h2 { margin:0 0 10px; font-size:13px; font-weight:600; letter-spacing:.06em;
+       text-transform:uppercase; color:var(--gold); }
+  .warn { margin:8px 22px 0; padding:8px 12px; border:1px solid #5a4a22; border-radius:8px;
+          background:#1d1808; color:#e6cf8f; font-size:13px; }
+  main { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; padding:14px 22px 40px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+            padding:14px 16px; min-width:0; }
+  .c4 { grid-column:span 4; } .c8 { grid-column:span 8; } .c12 { grid-column:span 12; }
+  @media (max-width:900px) { .c4,.c8 { grid-column:span 12; } }
+  .big { font-size:28px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .dim { color:var(--dim); font-size:13px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); }
+  input, select { background:#0e1015; color:var(--ink); border:1px solid var(--line);
+                  border-radius:8px; padding:7px 9px; font:inherit; width:118px; }
+  select { width:auto; }
+  button { background:#22252e; color:var(--ink); border:1px solid #363b47; border-radius:8px;
+           padding:7px 12px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--gold); }
+  button.primary { background:var(--gold); color:#16130a; border-color:var(--gold); font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:right; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { font-size:12px; font-weight:600; color:var(--dim); }
+  th:first-child, td:first-child { text-align:left; }
+  .good { color:var(--good); } .bad { color:var(--bad); }
+  .tag { display:inline-block; padding:1px 7px; border-radius:999px; border:1px solid var(--line);
+         font-size:12px; }
+  a { color:var(--gold); }
+  #msg { min-height:20px; margin-top:8px; font-size:13px; }
+  .empty { color:var(--dim); padding:10px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>XRPL options board</h1>
+  <div class="dim">Two-escrow options priced with Black-Scholes against an on-ledger pool price</div>
+</header>
+<div class="warn">Pre-alpha demo on the XRPL <b>testnet</b>. Test wallets and a test token only. Nothing here has value. Expect bugs.</div>
+
+<main id="app" hidden>
+  <section class="c4">
+    <h2>Spot price</h2>
+    <div class="big" id="spot">–</div>
+    <div class="dim">XRP per <span class="cur">TST</span>, read from the ledger pool</div>
+    <div class="row" style="margin-top:12px">
+      <button data-trade="buy">Buy from pool (price up)</button>
+      <button data-trade="sell">Sell to pool (price down)</button>
+    </div>
+  </section>
+
+  <section class="c4">
+    <h2>Volatility</h2>
+    <div class="row">
+      <label>Volatility, % a year <input id="vol" type="number" min="1" max="1000" step="5" value="100"></label>
+    </div>
+    <div class="dim" style="margin-top:10px">This is the one input the ledger cannot give you. Every fair value below moves when you change it.</div>
+  </section>
+
+  <section class="c4">
+    <h2>Test wallets</h2>
+    <table>
+      <thead><tr><th></th><th>XRP</th><th class="cur">TST</th></tr></thead>
+      <tbody id="wallets"></tbody>
+    </table>
+  </section>
+
+  <section class="c12">
+    <h2>Post an order</h2>
+    <div class="row">
+      <label>Side <select id="f-side"><option value="ask">Writer sells (ask)</option><option value="bid">Buyer bids</option></select></label>
+      <label>Type <select id="f-kind"><option value="call">Call</option><option value="put">Put</option></select></label>
+      <label>Quantity, <span class="cur">TST</span> <input id="f-qty" type="number" value="1000" min="1" step="100"></label>
+      <label>Strike, XRP each <input id="f-strike" type="number" value="0.011" min="0" step="0.0005"></label>
+      <label>Expiry, minutes <input id="f-min" type="number" value="43200" min="1" step="60"></label>
+      <label>Premium, XRP total <input id="f-prem" type="number" value="0.4" min="0" step="0.05"></label>
+      <button id="f-fair">Use fair value</button>
+      <button class="primary" id="f-post">Post order</button>
+    </div>
+    <div class="dim" id="f-hint" style="margin-top:8px"></div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="c12">
+    <h2>Order board</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Order</th><th>Qty</th><th>Strike</th><th>Expiry</th><th>Premium</th>
+        <th>Fair value</th><th>vs fair</th><th>Implied vol</th><th>Delta</th><th>Theta / day</th><th></th></tr></thead>
+      <tbody id="orders"></tbody>
+    </table></div>
+    <div class="empty" id="orders-empty">No orders yet. Post one above.</div>
+  </section>
+
+  <section class="c12">
+    <h2>Open and closed options</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Option</th><th>Qty</th><th>Strike</th><th>Time left</th><th>Paid</th>
+        <th>Worth now</th><th>If exercised now</th><th>Status</th><th>Ledger</th><th></th></tr></thead>
+      <tbody id="positions"></tbody>
+    </table></div>
+    <div class="empty" id="positions-empty">Nothing filled yet.</div>
+  </section>
+</main>
+
+<main id="boot"><section class="c12"><h2>Starting</h2><div id="boot-msg">Connecting…</div>
+  <div class="dim">Setting up test wallets, a test token and a price pool takes about a minute.</div></section></main>
+
+<script>
+const $ = id => document.getElementById(id);
+let last = null, busy = false;
+
+const fmt = (n, d = 4) => (n == null || Number.isNaN(n)) ? "–" :
+  Number(n).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+function span(sec) {
+  if (sec <= 0) return "expired";
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m ${Math.floor(sec % 60)}s`;
+}
+function cell(tr, text, cls) { const td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; }
+function button(td, text, fn, primary) {
+  const b = document.createElement("button"); b.textContent = text; if (primary) b.className = "primary";
+  b.disabled = busy; b.onclick = fn; td.appendChild(b); td.appendChild(document.createTextNode(" "));
+}
+function say(text, bad) { const m = $("msg"); m.textContent = text; m.className = bad ? "bad" : "dim"; }
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "request failed");
+  return j;
+}
+async function act(label, path, body) {
+  if (busy) return;
+  busy = true; say(label + " … waiting for the ledger"); render();
+  try { await api(path, body); say(label + ": done"); }
+  catch (e) { say(label + " failed: " + e.message, true); }
+  busy = false; await poll();
+}
+
+function render() {
+  const s = last; if (!s || s.status !== "ready") return;
+  document.querySelectorAll(".cur").forEach(e => e.textContent = s.currency);
+  $("spot").textContent = fmt(s.spot, 6);
+  document.querySelectorAll("[data-trade]").forEach(b => b.disabled = busy);
+  $("f-post").disabled = busy;
+
+  const w = $("wallets"); w.replaceChildren();
+  for (const name of ["writer", "buyer"]) {
+    const tr = document.createElement("tr");
+    cell(tr, name[0].toUpperCase() + name.slice(1)); cell(tr, fmt(+s.wallets[name].XRP, 2)); cell(tr, fmt(+s.wallets[name][s.currency], 0));
+    w.appendChild(tr);
+  }
+
+  const ob = $("orders"); ob.replaceChildren();
+  $("orders-empty").hidden = s.orders.length > 0;
+  for (const o of s.orders) {
+    const tr = document.createElement("tr");
+    cell(tr, `#${o.id} ${o.side === "ask" ? "Sell" : "Bid"} ${o.kind}`);
+    cell(tr, fmt(o.qty, 0)); cell(tr, fmt(o.strike, 6)); cell(tr, span(o.minutes * 60));
+    cell(tr, fmt(o.premium)); cell(tr, fmt(o.fair_value));
+    const diff = o.premium - o.fair_value;
+    cell(tr, (diff >= 0 ? "+" : "") + fmt(diff), (o.side === "ask" ? diff <= 0 : diff >= 0) ? "good" : "bad");
+    cell(tr, o.implied_vol == null ? "–" : fmt(o.implied_vol * 100, 0) + "%");
+    cell(tr, fmt(o.delta, 1)); cell(tr, fmt(o.theta, 5));
+    const td = cell(tr, "");
+    button(td, o.side === "ask" ? "Buy it" : "Sell to bid", () => act(`Fill #${o.id}`, "/api/fill", { id: o.id }), true);
+    button(td, "Remove", () => act(`Remove #${o.id}`, "/api/cancel", { id: o.id }));
+    ob.appendChild(tr);
+  }
+
+  const pb = $("positions"); pb.replaceChildren();
+  $("positions-empty").hidden = s.positions.length > 0;
+  for (const p of s.positions) {
+    const tr = document.createElement("tr"), open = p.status === "open";
+    cell(tr, `#${p.id} ${p.kind}`); cell(tr, fmt(p.qty, 0)); cell(tr, fmt(p.strike, 6));
+    cell(tr, open ? span(p.seconds_left) : "–"); cell(tr, fmt(p.premium));
+    cell(tr, open ? fmt(p.fair_value) : "–");
+    cell(tr, open ? fmt(p.intrinsic) : "–", open && p.intrinsic > 0 ? "good" : "");
+    const st = cell(tr, ""); const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = p.status; st.appendChild(tag);
+    const links = cell(tr, "");
+    for (const [k, h] of Object.entries(p.tx)) {
+      const a = document.createElement("a"); a.href = s.explorer + encodeURIComponent(h); a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = k.replace(/_/g, " "); links.appendChild(a); links.appendChild(document.createTextNode("  "));
+    }
+    const td = cell(tr, "");
+    if (open && !p.expired) button(td, "Exercise", () => act(`Exercise #${p.id}`, "/api/exercise", { id: p.id }), true);
+    if (open && p.reclaimable) button(td, "Take funds back", () => act(`Reclaim #${p.id}`, "/api/reclaim", { id: p.id }));
+    if (open && p.expired && !p.reclaimable) cell(td, "grace period");
+    pb.appendChild(tr);
+  }
+  hint();
+}
+
+// Same formula as xrpl_options/pricing.py, so the form can show a fair value while you type.
+function cdf(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989422804 * Math.exp(-x * x / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }
+function bs(kind, S, K, years, vol) {
+  if (!(S > 0 && K > 0)) return NaN;
+  if (!(years > 0 && vol > 0)) return Math.max(kind === "call" ? S - K : K - S, 0);
+  const sd = vol * Math.sqrt(years), d1 = (Math.log(S / K) + 0.5 * vol * vol * years) / sd, d2 = d1 - sd;
+  return kind === "call" ? S * cdf(d1) - K * cdf(d2) : K * cdf(-d2) - S * cdf(-d1);
+}
+function formFair() {
+  if (!last || last.status !== "ready") return NaN;
+  return bs($("f-kind").value, last.spot, +$("f-strike").value, +$("f-min").value * 60 / 31536000, +$("vol").value / 100) * +$("f-qty").value;
+}
+function hint() {
+  const f = formFair();
+  $("f-hint").textContent = Number.isNaN(f) ? "" :
+    `Black-Scholes fair value for this order: ${fmt(f)} XRP. Total strike: ${fmt(+$("f-qty").value * +$("f-strike").value, 2)} XRP.`;
+}
+
+async function poll() {
+  try {
+    const vol = Math.min(Math.max(+$("vol").value || 100, 1), 1000) / 100;
+    last = await api("/api/state?vol=" + vol);
+    if (last.status === "ready") { $("boot").hidden = true; $("app").hidden = false; render(); }
+    else $("boot-msg").textContent = last.status === "error" ? "Failed to start: " + last.error : last.detail + "…";
+  } catch (e) { /* server busy with a ledger transaction; try again next tick */ }
+}
+
+$("f-post").onclick = () => act("Post order", "/api/order", { side: $("f-side").value, kind: $("f-kind").value,
+  qty: +$("f-qty").value, strike: +$("f-strike").value, minutes: +$("f-min").value, premium: +$("f-prem").value });
+$("f-fair").onclick = () => { const f = formFair(); if (!Number.isNaN(f)) $("f-prem").value = Math.max(f, 0.000001).toFixed(4); };
+document.querySelectorAll("[data-trade]").forEach(b => b.onclick = () =>
+  act(b.textContent, "/api/trade", { side: b.dataset.trade, amount: b.dataset.trade === "buy" ? 2 : 200 }));
+["f-kind", "f-qty", "f-strike", "f-min", "vol"].forEach(id => $(id).addEventListener("input", () => { hint(); if (id === "vol") poll(); }));
+
+poll(); setInterval(() => { if (!busy) poll(); }, 5000);
+</script>
+</body>
+</html>
