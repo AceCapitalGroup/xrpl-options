@@ -9,7 +9,7 @@ testnet only.
 | Part | File | What it does |
 |---|---|---|
 | Spot price | `xrpl_options/market.py` | Reads the underlying's price from an XRP/token AMM pool on the ledger |
-| Fair value | `xrpl_options/pricing.py` | Black-Scholes premium, Greeks, implied volatility, realized volatility |
+| Fair value | `xrpl_options/pricing.py` | Black-Scholes premium, Greeks, implied volatility, volatility estimates from price history |
 | Order board | `app/server.py`, `app/index.html` | Asks and bids with fair value beside each; a fill opens the two escrows in one Batch |
 
 ## How the ledger is used
@@ -58,12 +58,38 @@ The ledger has a spot price. It has no volatility.
   implied volatility of each order, which is just the order's own premium run
   backwards through the formula.
 
-For XRP itself, off-ledger option markets exist and could be used as a
-reference. For a thinly traded token, realized volatility from a handful of
-trades is not a number to trust, and an AMM pool's price only moves when
-someone trades against it. Anyone can also move a small pool's price on
-purpose. A real system would need a price source that is hard to push around,
-and that is not solved here.
+### Getting a number to price with
+
+`examples/volatility.py` turns a file of daily closing prices into a
+volatility estimate:
+
+```
+python examples/volatility.py prices.csv          # realized and recency-weighted
+python examples/volatility.py prices.csv 1.15     # and scaled by a premium ratio
+```
+
+| Asset has | What to use | Trust |
+|---|---|---|
+| A deep option market (BTC, ETH) | Implied volatility read from that market | High |
+| A thin option market (XRP, SOL) | The estimate below, checked against what little the option market shows | Medium |
+| No option market (most tokens) | The estimate below, scaled by a premium ratio borrowed from BTC or ETH | Low |
+| A few trades in a small pool | Nothing reliable | None |
+
+The estimate is `ewma_volatility()`: past daily moves with recent days
+counted more. The premium ratio is implied volatility divided by realized
+volatility on an asset that has both. Option sellers usually charge more than
+the price later delivers, so pricing at the raw estimate tends to underpay
+them; the ratio is a rough way to put that margin back. It is a proxy. It is
+not implied volatility, and it carries BTC's or ETH's market mood onto an
+asset that may not share it.
+
+The demo board does not fill volatility in by itself. Its test pool has no
+real price history, and a number computed from a handful of demo trades would
+look more solid than it is.
+
+An AMM pool's price only moves when someone trades against it, and anyone can
+move a small pool on purpose. A real system needs a price source that is hard
+to push around. That is not solved here.
 
 ### What the model ignores
 
