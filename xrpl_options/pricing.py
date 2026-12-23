@@ -122,6 +122,42 @@ def realized_volatility(prices: Sequence[float], seconds_between: float) -> floa
     return math.sqrt(var * SECONDS_PER_YEAR / seconds_between)
 
 
+def ewma_volatility(prices: Sequence[float], seconds_between: float,
+                    decay: float = 0.94) -> float:
+    """
+    Annualized volatility that weights recent moves more than old ones.
+
+    Each step back in time counts `decay` times as much as the one after it.
+    0.94 on daily prices is the long-standing RiskMetrics setting. Still a
+    backward-looking number: it reacts faster than `realized_volatility()`,
+    it does not see the future.
+    """
+    rets: List[float] = [math.log(b / a) for a, b in zip(prices, prices[1:])
+                         if a > 0 and b > 0]
+    if len(rets) < 2:
+        return float("nan")
+    var = rets[0] ** 2
+    for r in rets[1:]:
+        var = decay * var + (1.0 - decay) * r * r
+    return math.sqrt(var * SECONDS_PER_YEAR / seconds_between)
+
+
+def pricing_volatility(estimate: float, premium_ratio: float = 1.0) -> float:
+    """
+    Turn a volatility estimate from price history into one to price with.
+
+    Option markets usually charge more volatility than the price later
+    delivers. Where an asset has no option market to read that from, one
+    stand-in is to borrow the ratio from an asset that does:
+
+        premium_ratio = implied volatility / realized volatility
+
+    measured on, say, BTC. A ratio of 1.0 prices at the raw estimate, which
+    tends to underpay the seller. This is a proxy, not an implied number.
+    """
+    return estimate * premium_ratio
+
+
 def quote(kind: str, spot: float, strike: float, seconds_left: float, vol: float,
           quantity: float = 1.0, rate: float = 0.0) -> Dict[str, float]:
     """Everything a board needs for one contract, scaled by quantity."""
