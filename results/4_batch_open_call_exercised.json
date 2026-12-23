@@ -1,0 +1,63 @@
+{
+  "path": "4_batch_open_call_exercised",
+  "option": {
+    "kind": "call",
+    "seller": "rVx474A3ykUqPqrp3R5Kj4yUoyVjzaS8a",
+    "buyer": "rBfKYQcAwfKFxfVrHE8zqmjdBMQB3A49RA",
+    "seller_locks": {
+      "currency": "TST",
+      "issuer": "rEP3mGLi1AxxgfeiX39iAbWsHHJAhUTyfN",
+      "value": "1000"
+    },
+    "buyer_locks": "20000000",
+    "premium": "1000000",
+    "condition": "A025802035D02F5B1EA1B2C10D6F0405402B7ECAC0B8C60330880398F02DF7B68A27E8E1810120",
+    "expiry": 851334461,
+    "grace": 60,
+    "seller_escrow_seq": 724541,
+    "buyer_escrow_seq": 724544,
+    "opened_in_batch": true,
+    "tx": {
+      "batch": "5C3C0F8E8243026229ACE4C4B05F46995AA848BAB409FD7D6D3987F3BFBB5384",
+      "buyer_exercise": "484C417E36EBDD2DA22590AEF16AFD1087D9A9406FA8C6F3798AF96C2262F3F4",
+      "seller_collect": "273A1EF8BCE6A72F460FCE9B41B940E7457E34C5653E2BC2062C1531A9D1B2AB"
+    }
+  },
+  "balances": {
+    "before": {
+      "seller": {
+        "XRP": "99.999990",
+        "TST": "10000"
+      },
+      "buyer": {
+        "XRP": "99.999990",
+        "TST": "10000"
+      }
+    },
+    "after_open": {
+      "seller": {
+        "XRP": "100.999990",
+        "TST": "9000"
+      },
+      "buyer": {
+        "XRP": "78.999930",
+        "TST": "10000"
+      }
+    },
+    "after_end": {
+      "seller": {
+        "XRP": "120.999615",
+        "TST": "9000"
+      },
+      "buyer": {
+        "XRP": "78.999555",
+        "TST": "11000"
+      }
+    }
+  },
+  "links": {
+    "batch": "https://testnet.xrpl.org/transactions/5C3C0F8E8243026229ACE4C4B05F46995AA848BAB409FD7D6D3987F3BFBB5384",
+    "buyer_exercise": "https://testnet.xrpl.org/transactions/484C417E36EBDD2DA22590AEF16AFD1087D9A9406FA8C6F3798AF96C2262F3F4",
+    "seller_collect": "https://testnet.xrpl.org/transactions/273A1EF8BCE6A72F460FCE9B41B940E7457E34C5653E2BC2062C1531A9D1B2AB"
+  }
+}

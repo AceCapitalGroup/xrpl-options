@@ -1,0 +1,67 @@
+{
+  "path": "2_covered_call_expired",
+  "option": {
+    "kind": "call",
+    "seller": "rpPhdtZ8eyFQ8wXkQ3Ea2WjJi9b1RLB3Ee",
+    "buyer": "rsYqzvSQg6nERJLUAjRU1arWghPbTs8D5e",
+    "seller_locks": {
+      "currency": "TST",
+      "issuer": "rQH7vzJeyeFJkACKyGAHFFxa37jpvhPwNP",
+      "value": "1000"
+    },
+    "buyer_locks": "20000000",
+    "premium": "1000000",
+    "condition": "A0258020149D394047D45E1DCFC3E183C1BDD237C4C680E47EA983596BBDF65BB7E57446810120",
+    "expiry": 851333651,
+    "grace": 10,
+    "seller_escrow_seq": 724459,
+    "buyer_escrow_seq": 724462,
+    "opened_in_batch": false,
+    "tx": {
+      "seller_escrow": "C41152E4C8114E02FDFA4DB2950DC63565CBAFA23544C431E1FC9C293F367121",
+      "buyer_escrow": "4D4CC717CEA564D85532371C59BC911EC36003628EFAE696B7B4A29B9260C773",
+      "premium": "06513817F62EB31003E43246AB56CD046CD2F75DFD894BF6295A51D413BCFCDB",
+      "seller_reclaim": "8357654B639967F2D611750CF2C845FF2F2AB83CA4FC3988BF30CBA0AFC37231",
+      "buyer_reclaim": "F7BB0E1BAB432B7173DD8A0614EE19AAE3FFE9989EFA75BC29BD92306A461AA0"
+    }
+  },
+  "balances": {
+    "before": {
+      "seller": {
+        "XRP": "120.999605",
+        "TST": "9000"
+      },
+      "buyer": {
+        "XRP": "78.999595",
+        "TST": "11000"
+      }
+    },
+    "after_open": {
+      "seller": {
+        "XRP": "121.999595",
+        "TST": "8000"
+      },
+      "buyer": {
+        "XRP": "57.999575",
+        "TST": "11000"
+      }
+    },
+    "after_end": {
+      "seller": {
+        "XRP": "121.999585",
+        "TST": "9000"
+      },
+      "buyer": {
+        "XRP": "77.999565",
+        "TST": "11000"
+      }
+    }
+  },
+  "links": {
+    "seller_escrow": "https://testnet.xrpl.org/transactions/C41152E4C8114E02FDFA4DB2950DC63565CBAFA23544C431E1FC9C293F367121",
+    "buyer_escrow": "https://testnet.xrpl.org/transactions/4D4CC717CEA564D85532371C59BC911EC36003628EFAE696B7B4A29B9260C773",
+    "premium": "https://testnet.xrpl.org/transactions/06513817F62EB31003E43246AB56CD046CD2F75DFD894BF6295A51D413BCFCDB",
+    "seller_reclaim": "https://testnet.xrpl.org/transactions/8357654B639967F2D611750CF2C845FF2F2AB83CA4FC3988BF30CBA0AFC37231",
+    "buyer_reclaim": "https://testnet.xrpl.org/transactions/F7BB0E1BAB432B7173DD8A0614EE19AAE3FFE9989EFA75BC29BD92306A461AA0"
+  }
+}

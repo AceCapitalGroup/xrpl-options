@@ -1,0 +1,67 @@
+{
+  "path": "1_covered_call_exercised",
+  "option": {
+    "kind": "call",
+    "seller": "rpPhdtZ8eyFQ8wXkQ3Ea2WjJi9b1RLB3Ee",
+    "buyer": "rsYqzvSQg6nERJLUAjRU1arWghPbTs8D5e",
+    "seller_locks": {
+      "currency": "TST",
+      "issuer": "rQH7vzJeyeFJkACKyGAHFFxa37jpvhPwNP",
+      "value": "1000"
+    },
+    "buyer_locks": "20000000",
+    "premium": "1000000",
+    "condition": "A0258020B0510544C67D47992C41B4A33A0903AA26886968E8059148B2152775A0B41FD2810120",
+    "expiry": 851334200,
+    "grace": 60,
+    "seller_escrow_seq": 724457,
+    "buyer_escrow_seq": 724459,
+    "opened_in_batch": false,
+    "tx": {
+      "seller_escrow": "25C72D0519DCF930982990A3D78E03FC2FEEC31558C80E809272AB062A086AB1",
+      "buyer_escrow": "018CE9E7EC8D4575887A90F14FCB70691465402EE5C0FF27135FF0B8572CA5C7",
+      "premium": "512C8B09F57321159B7E78DB2EF47A7CEC1C5317C3FE16B296B6063F572C7858",
+      "buyer_exercise": "8643E1F77692537AC3C8F28FCB1FC8D6C2F7DB7C61591727787D2162CB9A7BD0",
+      "seller_collect": "19A0547540512C669A2CDC5A71CB732B0AD579F849A57540C58AFBD76F1FD84D"
+    }
+  },
+  "balances": {
+    "before": {
+      "seller": {
+        "XRP": "99.999990",
+        "TST": "10000"
+      },
+      "buyer": {
+        "XRP": "99.999990",
+        "TST": "10000"
+      }
+    },
+    "after_open": {
+      "seller": {
+        "XRP": "100.999980",
+        "TST": "9000"
+      },
+      "buyer": {
+        "XRP": "78.999970",
+        "TST": "10000"
+      }
+    },
+    "after_end": {
+      "seller": {
+        "XRP": "120.999605",
+        "TST": "9000"
+      },
+      "buyer": {
+        "XRP": "78.999595",
+        "TST": "11000"
+      }
+    }
+  },
+  "links": {
+    "seller_escrow": "https://testnet.xrpl.org/transactions/25C72D0519DCF930982990A3D78E03FC2FEEC31558C80E809272AB062A086AB1",
+    "buyer_escrow": "https://testnet.xrpl.org/transactions/018CE9E7EC8D4575887A90F14FCB70691465402EE5C0FF27135FF0B8572CA5C7",
+    "premium": "https://testnet.xrpl.org/transactions/512C8B09F57321159B7E78DB2EF47A7CEC1C5317C3FE16B296B6063F572C7858",
+    "buyer_exercise": "https://testnet.xrpl.org/transactions/8643E1F77692537AC3C8F28FCB1FC8D6C2F7DB7C61591727787D2162CB9A7BD0",
+    "seller_collect": "https://testnet.xrpl.org/transactions/19A0547540512C669A2CDC5A71CB732B0AD579F849A57540C58AFBD76F1FD84D"
+  }
+}
