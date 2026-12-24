@@ -1,0 +1,160 @@
+{
+  "path": "6_stock_call_requested_quoted_exercised",
+  "note": "TSTK and TDOL are test tokens. Prices are made up.",
+  "price_at_open": {
+    "median": 187.5,
+    "mean": 187.5,
+    "publishers": 2
+  },
+  "price_at_exercise": {
+    "median": 196.0,
+    "mean": 196.0,
+    "publishers": 2
+  },
+  "volatility_typed_in": 0.35,
+  "request": {
+    "body": {
+      "version": 1,
+      "network_id": 1,
+      "buyer": "rEsgGgtk7Sbtu8fiaLEP6kc8aaQYDr9gbt",
+      "kind": "call",
+      "underlying": {
+        "currency": "5453544B00000000000000000000000000000000",
+        "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+        "value": "10"
+      },
+      "strike_total": {
+        "currency": "54444F4C00000000000000000000000000000000",
+        "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+        "value": "1900.0"
+      },
+      "max_premium": {
+        "currency": "54444F4C00000000000000000000000000000000",
+        "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+        "value": "7.5"
+      },
+      "condition": "A0258020C7B5A6921F87C7A2CE1EB652B37D4D420116E45450099B62118628A43A8445F2810120",
+      "expiry": 851422262,
+      "grace": 60,
+      "valid_until": 851421962,
+      "nonce": "5cf4db95413b79d9"
+    },
+    "public_key": "ED3FF245829C8C8EDD39951E2BFFC8D55E849D45E0369497F30A4E0674ADB1EE47",
+    "signature": "C99178D6703F7A74ACC5DFA5B6901C6DF21E7E3F3EE3D78495ECAC1270A793591F61F943CE8B981DF240D6FAE90F99D1B990AA05EECD86D8A2AC6B87A5456108"
+  },
+  "quotes": {
+    "seller_a": {
+      "currency": "54444F4C00000000000000000000000000000000",
+      "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+      "value": "6.0"
+    },
+    "seller_b": {
+      "currency": "54444F4C00000000000000000000000000000000",
+      "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+      "value": "4.5"
+    }
+  },
+  "accepted_seller": "re2YYcJtPEFfyTqBThRckD8j6ATLLzcLf",
+  "checks": [
+    {
+      "check": "request altered after signing",
+      "refused": true,
+      "reason": "signature does not match the request"
+    },
+    {
+      "check": "quote above the buyer's maximum",
+      "refused": true,
+      "reason": "premium is above the buyer's maximum"
+    },
+    {
+      "check": "quote that locks 9 shares, not 10",
+      "refused": true,
+      "reason": "the seller's escrow does not match the request"
+    },
+    {
+      "check": "the losing quote, tried afterwards",
+      "refused": true,
+      "reason": "The latest validated ledger sequence 752114 is greater than LastLedgerSequence 752114 in the transaction. Prelim result: tefPAST_SEQ"
+    }
+  ],
+  "option": {
+    "kind": "call",
+    "seller": "re2YYcJtPEFfyTqBThRckD8j6ATLLzcLf",
+    "buyer": "rEsgGgtk7Sbtu8fiaLEP6kc8aaQYDr9gbt",
+    "seller_locks": {
+      "currency": "5453544B00000000000000000000000000000000",
+      "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+      "value": "10"
+    },
+    "buyer_locks": {
+      "currency": "54444F4C00000000000000000000000000000000",
+      "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+      "value": "1900.0"
+    },
+    "premium": {
+      "currency": "54444F4C00000000000000000000000000000000",
+      "issuer": "rHnm6EVcsoAiYWh3UACqLfr6vKHoSCEGiX",
+      "value": "4.5"
+    },
+    "condition": "A0258020C7B5A6921F87C7A2CE1EB652B37D4D420116E45450099B62118628A43A8445F2810120",
+    "expiry": 851422262,
+    "grace": 60,
+    "seller_escrow_seq": 752061,
+    "buyer_escrow_seq": 752064,
+    "opened_in_batch": true,
+    "tx": {
+      "batch": "53DB6744705F4888104DA1046057F182E96A058B91CEECC4EA9C501FD9BE4D83",
+      "buyer_exercise": "CE6D403C62C339F2F5DC62E34D63A3742FB7D6BBD21BB3931129625E49FCD4BE",
+      "seller_collect": "D023BF187F4AA50D8946D2B4374B14FB97370984AFCD6B6B69443C188C26C32D"
+    }
+  },
+  "balances": {
+    "before": {
+      "seller_a": {
+        "TSTK": "100",
+        "TDOL": "50000"
+      },
+      "seller_b": {
+        "TSTK": "100",
+        "TDOL": "50000"
+      },
+      "buyer": {
+        "TSTK": "100",
+        "TDOL": "50000"
+      }
+    },
+    "after_open": {
+      "seller_a": {
+        "TSTK": "100",
+        "TDOL": "50000"
+      },
+      "seller_b": {
+        "TSTK": "90",
+        "TDOL": "50004.5"
+      },
+      "buyer": {
+        "TSTK": "100",
+        "TDOL": "48095.5"
+      }
+    },
+    "after_end": {
+      "seller_a": {
+        "TSTK": "100",
+        "TDOL": "50000"
+      },
+      "seller_b": {
+        "TSTK": "90",
+        "TDOL": "51904.5"
+      },
+      "buyer": {
+        "TSTK": "110",
+        "TDOL": "48095.5"
+      }
+    }
+  },
+  "links": {
+    "batch": "https://testnet.xrpl.org/transactions/53DB6744705F4888104DA1046057F182E96A058B91CEECC4EA9C501FD9BE4D83",
+    "buyer_exercise": "https://testnet.xrpl.org/transactions/CE6D403C62C339F2F5DC62E34D63A3742FB7D6BBD21BB3931129625E49FCD4BE",
+    "seller_collect": "https://testnet.xrpl.org/transactions/D023BF187F4AA50D8946D2B4374B14FB97370984AFCD6B6B69443C188C26C32D"
+  }
+}
