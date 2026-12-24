@@ -45,8 +45,9 @@ the seller cannot be cheated, because using the code is what reveals it.
 | Token Escrow (XLS-85) | Locking an issued token, not just XRP |
 | Batch (XLS-56, `BatchV1_1`) | Opening both escrows and paying the premium atomically |
 | AMM pool | An on-ledger spot price for the underlying |
+| Price Oracle (XLS-47) | A published reference price, for an underlying with no pool |
 
-All three are enabled on XRPL mainnet and testnet as of December 2026.
+All of these are enabled on XRPL mainnet and testnet as of December 2026.
 
 ## What has been run
 
@@ -62,8 +63,54 @@ after. Transaction hashes are in [`results/`](results/).
 
 In path 4 the seller pays no fee to open: the buyer's Batch carries it.
 
+Two more paths use a stock-style setup (see the next section):
+
+| # | Path | Result |
+|---|---|---|
+| 6 | Call on a test stock, struck in a test dollar: requested by the buyer, quoted by two sellers, cheapest taken, exercised | Buyer received the shares, the chosen seller received the strike, the other seller was untouched |
+| 7 | Put on the test stock, requested, quoted, left to expire | Both sides took back their own funds; seller kept the premium |
+
 A fifth run used the order board below: a call bought under fair value and
 exercised after the price moved, and a put left to expire.
+
+## A stock-style option, a price feed and signed requests
+
+Added 24 December 2026. Three pieces, each on testnet only.
+
+**A test stock and a test dollar.** `TSTK` and `TDOL` are test tokens that
+allow escrow locking. They stand for nothing: no share, no money. They let
+the option be quoted the way a listed stock option is, in shares and dollars.
+The stock and dollar tokens on mainnet today do not allow locking, so none of
+them could be used in this contract as it stands.
+
+**A price published on the ledger.** A stock token has no deep pool to read a
+price from. `xrpl_options/oracle.py` publishes a price in a Price Oracle
+object and reads it back, either from one publisher or as the ledger's own
+median across several. A price older than five minutes is refused. The price
+is a reference for valuing the option. It settles nothing, and the contract
+does not trust the publisher.
+
+**Signed requests.** `xrpl_options/rfq.py` lets a buyer and seller meet with
+no middleman:
+
+```
+  BUYER   signs a request: the option wanted, and the most they will pay
+  SELLERS each build the opening Batch, approve it, and hand it back as a quote
+  BUYER   checks a quote is exactly what was asked, signs it, submits it
+```
+
+The request is signed text and moves nothing. Every quote for one request is
+built on the buyer's same next sequence number, so only one can ever land.
+The buyer's check rejects a quote whose Batch differs from the request in any
+way. The example proves four refusals: a request altered after signing, a
+premium above the maximum, a quote that locks fewer shares, and the losing
+quote tried after the winner landed.
+
+```
+python examples/stock_option.py     # paths 6 and 7
+```
+
+More in [`docs/STOCKS.md`](docs/STOCKS.md).
 
 ## Pricing and the order board
 
@@ -107,6 +154,8 @@ Read [`docs/LIMITS.md`](docs/LIMITS.md) before taking anything from this.
 - **No automatic exercise.** If the buyer forgets, the option expires.
 - **Only assets that can be escrowed.** A token's issuer must have switched on
   "Allow Trust Line Locking". Many have not, and a blackholed issuer never can.
+- **Not a stock.** The test stock is a token with a made-up price. Options on
+  real shares, or on tokens that track them, are regulated instruments.
 - **No real market.** The order board is a demo that runs on one machine and
   holds its orders in memory. The ledger sees only fills, exercises and
   expiries.
