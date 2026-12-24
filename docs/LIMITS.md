@@ -50,6 +50,28 @@ This is pre-alpha research code. Treat every item below as open.
 - No accounts, no sign-in, one writer and one buyer.
 - It binds to this machine only and should not be exposed to a network.
 
+## The stock-style example, price feed and signed requests
+
+- **The test stock is not a stock.** `TSTK` and `TDOL` are test tokens. The
+  prices in the example are typed in.
+- **No mainnet asset fits.** The stock and dollar tokens on mainnet do not
+  allow escrow locking today. Only their issuers can change that.
+- **The price feed is two test wallets.** A real feed needs independent
+  publishers and a price source that allows its data to be republished. The
+  ledger combines publishers with a median; it does not judge who is honest.
+- **The feed settles nothing.** There is no automatic exercise off the price
+  and no cash settlement. Exercise is still the buyer acting.
+- **The buyer signs twice.** Once for the request, once for the chosen quote.
+  The ledger cannot yet let a buyer sign once and have any seller fill it,
+  because the opening Batch names the seller's own transactions.
+- **No place to post requests.** A request is text. Where it is posted, and
+  how sellers find it, is not built. The example passes it in memory.
+- **A quote lasts about a minute.** It carries the ledger's normal expiry.
+  A seller who quotes and walks away costs the buyer nothing but time.
+- **Sellers can see each other's quotes** if requests and quotes are posted
+  in the open. Nothing here hides them.
+- **Single-key accounts only**, as with the rest of the demo.
+
 ## Not examined at all
 
 - Whether premiums for options on XRPL assets would be worth selling or
